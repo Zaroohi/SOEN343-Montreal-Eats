@@ -1,0 +1,44 @@
+# Demo platform stack for Baked To Go.
+#   frontend  nginx: serves the React build and proxies /api to backend (public, port 80)
+#   backend   Spring Boot API on 8080; data is in memory and seeded from the bundled JSON files
+#             (accounts.json, city.json, promos.json) at every start, so no database is needed.
+# The image tags below are PLACEHOLDERS. After the "Publish demo images" workflow has run on
+# main, replace each one with the `image:` line printed in the run's summary.
+x-demo:
+  web: frontend
+  port: 80
+
+services:
+  frontend:
+    image: ghcr.io/zaroohi/soen343-montreal-eats-frontend:0123456789abcdef0123456789abcdef01234567
+    depends_on:
+      backend:
+        condition: service_healthy   # the demo goes live only when the API answers
+    healthcheck:
+      # nginx:alpine has no bash; use wget.
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:80/ || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    image: ghcr.io/zaroohi/soen343-montreal-eats-backend:0123456789abcdef0123456789abcdef01234567
+    environment:
+      PRICING_STRATEGY: regular
+      PRICING_DELIVERY_FEE: "3.00"
+      PRICING_SERVICE_FEE: "1.50"
+      PRICING_SMALL_ORDER_THRESHOLD: "15.00"
+      PRICING_SMALL_ORDER_SURCHARGE: "2.00"
+      # Trust the X-Forwarded-* headers sent by the platform edge through nginx.
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+      # Keep the JVM inside the group's 2 GB memory cap.
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=50
+    expose:
+      - "8080"
+    healthcheck:
+      # Healthy when port 8080 accepts a connection (the Temurin image has bash, not curl).
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/8080'"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
