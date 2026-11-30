@@ -10,7 +10,7 @@ x-demo:
 
 services:
   frontend:
-    image: ghcr.io/zaroohi/soen343-montreal-eats-frontend:0123456789abcdef0123456789abcdef01234567
+    image: ghcr.io/zaroohi/soen343-montreal-eats-frontend:d9f6dada33515b6478bd81bf0e3492c4ff711926
     depends_on:
       backend:
         condition: service_healthy   # the demo goes live only when the API answers
@@ -22,7 +22,7 @@ services:
       retries: 10
 
   backend:
-    image: ghcr.io/zaroohi/soen343-montreal-eats-backend:0123456789abcdef0123456789abcdef01234567
+    image: ghcr.io/zaroohi/soen343-montreal-eats-backend:d9f6dada33515b6478bd81bf0e3492c4ff711926
     environment:
       PRICING_STRATEGY: regular
       PRICING_DELIVERY_FEE: "3.00"
