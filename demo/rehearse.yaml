@@ -1,0 +1,8 @@
+# Laptop-only overlay for rehearsing the demo stack with the published images.
+# Do not submit this file. Run:
+#   docker compose -f demo/compose.yaml -f demo/rehearse.yaml up
+# then open http://localhost:8080
+services:
+  frontend:
+    ports:
+      - "8080:80"
